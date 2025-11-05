@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网页版通讯录管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid #e9ecef;
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .btn-edit {
+            background: #f39c12;
+            color: white;
+            padding: 8px 15px;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+
+        .contact-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .contact-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .contact-item:hover {
+            transform: translateX(5px);
+            border-color: #3498db;
+        }
+
+        .contact-info h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .contact-info p {
+            color: #6c757d;
+            margin-bottom: 3px;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            border-radius: 25px;
+            padding: 12px 20px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📒 网页版通讯录管理系统</h1>
+            <p>前后端分离架构 - Python Flask + HTML/CSS/JavaScript</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 添加联系人表单 -->
+            <div class="card">
+                <h2>添加新联系人</h2>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name">姓名 *</label>
+                        <input type="text" id="name" name="name" required placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">电话 *</label>
+                        <input type="tel" id="phone" name="phone" required placeholder="请输入电话号码">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">邮箱</label>
+                        <input type="email" id="email" name="email" placeholder="请输入邮箱地址">
+                    </div>
+                    <div class="form-group">
+                        <label for="address">地址</label>
+                        <input type="text" id="address" name="address" placeholder="请输入联系地址">
+                    </div>
+                    <button type="submit" class="btn btn-primary">添加联系人</button>
+                </form>
+            </div>
+
+            <!-- 联系人列表 -->
+            <div class="card">
+                <h2>联系人列表</h2>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 搜索联系人...">
+                </div>
+
+                <div id="messageArea"></div>
+
+                <div id="contactList" class="contact-list">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';  // 更改为实际部署后的 URL
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadContacts();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // 添加联系人表单提交
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addContact();
+            });
+
+            // 搜索功能
+            document.getElementById('searchInput').addEventListener('input', function(e) {
+                filterContacts(e.target.value);
+            });
+        }
+
+        // 显示消息
+        function showMessage(message, type = 'success') {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `<div class="message ${type}">${message}</div>`;
+
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, type === 'success' ? 3000 : 5000);
+        }
+
+        // 加载联系人列表
+        async function loadContacts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/contacts`);
+                const result = await response.json();
+
+                if (result.success) {
+                    displayContacts(result.data);
+                } else {
+                    showMessage('加载联系人失败: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，请检查后端服务是否启动: ' + error.message, 'error');
+            }
+        }
+
+        // 显示联系人列表
+        function displayContacts(contacts) {
+            const contactList = document.getElementById('contactList');
+
+            if (contacts.length === 0) {
+                contactList.innerHTML = `
+                    <div class="empty-state">
+                        <div>📭</div>
+                        <p>暂无联系人</p>
+                        <p>请添加第一个联系人</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const contactsHTML = contacts.map(contact => `
+                <div class="contact-item" data-contact-id="${contact.id}">
+                    <div class="contact-info">
+                        <h3>${escapeHtml(contact.name)}</h3>
+                        <p>📞 ${escapeHtml(contact.phone)}</p>
+                        ${contact.email ? `<p>📧 ${escapeHtml(contact.email)}</p>` : ''}
+                        ${contact.address ? `<p>📍 ${escapeHtml(contact.address)}</p>` : ''}
+                    </div>
+                    <div class="contact-actions">
+                        <button class="btn btn-edit" onclick="editContact(${contact.id})">编辑</button>
+                        <button class="btn btn-danger" onclick="deleteContact(${contact.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');
+
+            contactList.innerHTML = contactsHTML;
+        }
+
+        // 添加联系人
+        async function addContact() {
+            const form = document.getElementById('contactForm');
+            const formData = new FormData(form);
+
+            const contactData = {
+                name: formData.get('name'),
+                phone: formData.get('phone'),
+                email: formData.get('email'),
+                address: formData.get('address')
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/contacts`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(contactData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    form.reset();
+                    showMessage('联系人添加成功！');
+                    loadContacts(); // 重新加载列表
+                } else {
+                    showMessage('添加失败: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+            }
+        }
+
+        // 编辑联系人
+        async function editContact(contactId) {
+            const contact = await getContactById(contactId);
+            if (contact) {
+                const newName = prompt('请输入新姓名:', contact.name);
+                const newPhone = prompt('请输入新电话:', contact.phone);
+                const newEmail = prompt('请输入新邮箱:', contact.email || '');
+                const newAddress = prompt('请输入新地址:', contact.address || '');
+
+                try {
+                    const updateResponse = await fetch(`${API_BASE_URL}/contacts/${contactId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            name: newName,
+                            phone: newPhone,
+                            email: newEmail,
+                            address: newAddress
+                        })
+                    });
+
+                    const updateResult = await updateResponse.json();
+                    if (updateResult.success) {
+                        showMessage('联系人更新成功！');
+                        loadContacts(); // 重新加载列表
+                    } else {
+                        showMessage('更新失败: ' + updateResult.error, 'error');
+                    }
+                } catch (error) {
+                    showMessage('网络错误: ' + error.message, 'error');
+                }
+            }
+        }
+
+        // 获取单个联系人
+        async function getContactById(contactId) {
+            const response = await fetch(`${API_BASE_URL}/contacts`);
+            const result = await response.json();
+            return result.data.find(contact => contact.id === contactId);
+        }
+
+        // 删除联系人
+        async function deleteContact(contactId) {
+            if (!confirm('确定要删除这个联系人吗？此操作不可撤销。')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/contacts/${contactId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage('联系人删除成功！');
+                    loadContacts(); // 重新加载列表
+                } else {
+                    showMessage('删除失败: ' + result.error, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误: ' + error.message, 'error');
+            }
+        }
+
+        // 过滤联系人（搜索功能）
+        function filterContacts(searchTerm) {
+            const contactItems = document.querySelectorAll('.contact-item');
+            const searchLower = searchTerm.toLowerCase();
+
+            contactItems.forEach(item => {
+                const text = item.textContent.toLowerCase();
+                if (text.includes(searchLower)) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // HTML转义函数，防止XSS攻击
+        function escapeHtml(unsafe) {
+            if (unsafe === null || unsafe === undefined) return '';
+            return unsafe
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
